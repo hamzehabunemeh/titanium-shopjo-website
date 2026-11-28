@@ -96,9 +96,9 @@
 
     // Headings rise line by line from behind a mask, then return to plain text
     var splitHeading = function (h, delay) {
-      if (h.classList.contains("is-split") || h.children.length) return false;
+      if (h.classList.contains("is-split") || h.classList.contains("split-done")) return false;
       var text = h.textContent.replace(/\s+/g, " ").trim();
-      if (!text) return false;
+      if (!text || h.children.length) { h.classList.add("split-done"); return false; }
       var words = text.split(" ");
       h.innerHTML = words.map(function (w) { return '<span class="ln-w" style="display:inline-block">' + w.replace(/&/g, "&amp;").replace(/</g, "&lt;") + "</span>"; }).join(" ");
       var lines = [], lastTop = null;
@@ -115,7 +115,8 @@
       void h.offsetWidth;
       setTimeout(function () { h.classList.add("in"); }, delay || 0);
       setTimeout(function () {
-        h.textContent = text; h.removeAttribute("aria-label"); h.classList.remove("is-split");
+        h.textContent = text; h.removeAttribute("aria-label");
+        h.classList.add("split-done"); h.classList.remove("is-split", "in");
       }, (delay || 0) + 1300 + lines.length * 140 + 150);
       return true;
     };
@@ -124,7 +125,12 @@
     if (reduceMotion || !("IntersectionObserver" in window)) {
       lift();
     } else {
-      var fontsReady = (document.fonts && document.fonts.ready) ? document.fonts.ready : Promise.resolve();
+      // main.js is running: it reveals each heading itself, so the head script's 3s failsafe is not needed
+      clearTimeout(window.__splitFailsafe);
+      var fontsReady = Promise.race([
+        (document.fonts && document.fonts.ready) ? document.fonts.ready : Promise.resolve(),
+        new Promise(function (r) { setTimeout(r, 900); })
+      ]);
       fontsReady.then(function () {
         var introOn = document.documentElement.classList.contains("show-intro");
         var ho = new IntersectionObserver(function (entries) {
@@ -132,12 +138,13 @@
             if (!e.isIntersecting) return;
             ho.unobserve(e.target);
             var top = e.target.closest(".hero, .page-hero");
-            splitHeading(e.target, top ? (introOn ? 1500 : 120) : 0);
-            if (top) lift();
+            splitHeading(e.target, top ? (introOn ? 1500 : 60) : 0);
           });
         }, { rootMargin: "0px 0px -6% 0px" });
-        Array.prototype.forEach.call(heads, function (h) { if (!h.closest("dialog")) ho.observe(h); });
-        setTimeout(lift, 600);
+        Array.prototype.forEach.call(heads, function (h) {
+          if (h.closest("dialog")) { h.classList.add("split-done"); return; }
+          ho.observe(h);
+        });
       });
     }
 

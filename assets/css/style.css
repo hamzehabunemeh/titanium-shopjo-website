@@ -624,12 +624,14 @@ html.lenis { scroll-behavior: auto; }
 .lenis [data-lenis-prevent] { overscroll-behavior: contain; }
 
 /* Headings rise line by line from behind a mask */
-.split-hold .hero .display, .split-hold .page-hero .h1 { visibility: hidden; }
-.ln { display: block; overflow: hidden; padding-block: .14em; margin-block: -.14em; }
+.split-hold main :is(.display, .h1, .h2):not(.is-split):not(.split-done) { visibility: hidden; }
+.split-hold dialog :is(.h1, .h2) { visibility: visible !important; }
+/* Each line keeps exactly the heading's own line height, so nothing shifts when the plain text returns */
+.ln { display: block; clip-path: inset(-0.6em -0.5em -0.24em -0.5em); }
 .is-split { background: none !important; animation: none !important; }
 .ln-i {
-  display: inline-block; background: var(--metal-text); -webkit-background-clip: text; background-clip: text; color: transparent;
-  transform: translateY(115%);
+  display: block; background: var(--metal-text); -webkit-background-clip: text; background-clip: text; color: transparent;
+  transform: translateY(145%);
   transition: transform 1.3s cubic-bezier(.19, 1, .22, 1) calc(var(--i, 0) * .14s);
 }
 .is-split.in .ln-i { transform: none; }

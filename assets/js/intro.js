@@ -6,7 +6,7 @@
     if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       var root = document.documentElement;
       root.classList.add("split-hold");
-      setTimeout(function () { root.classList.remove("split-hold"); }, 3000);
+      window.__splitFailsafe = setTimeout(function () { root.classList.remove("split-hold"); }, 3000);
     }
   } catch (e) { /* ignore */ }
   try {
