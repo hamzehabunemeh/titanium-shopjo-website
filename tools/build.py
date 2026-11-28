@@ -7,6 +7,7 @@ All links are relative, so the site works on GitHub Pages (sub-path) and
 on Netlify (domain root) without changes.
 """
 import html
+import re
 import json
 import urllib.parse
 from pathlib import Path
@@ -855,10 +856,32 @@ def build_privacy(p):
 
 # ------------------------------------------------------------------ main ---
 
+RISE_RE = re.compile(r'<(h1|h2) class="(display|h1|h2)((?: [a-z-]+)*)"((?: (?!id=|data-)[a-z-]+="[^"]*")*)>([^<]+)</\1>')
+
+
+def rise_headings(text):
+    """Wrap each main heading's words in a mask so it rises into place with CSS alone.
+    Built into the HTML (no JavaScript swaps the text), so nothing can flash, jump or wait."""
+    if "<main" not in text:
+        return text
+    head, main = text.split("<main", 1)
+    first = [True]
+
+    def wrap(m):
+        tag, base, extra, attrs, words = m.groups()
+        cls = f"{base}{extra} rise-h"
+        if first[0]:
+            cls += " rise-now"
+            first[0] = False
+        return f'<{tag} class="{cls}"{attrs}><span class="ln"><span class="ln-i">{words}</span></span></{tag}>'
+
+    return head + "<main" + RISE_RE.sub(wrap, main)
+
+
 def write(lang, filename, text):
     out = ROOT / ("" if lang == "en" else "ar") / filename
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(text, encoding="utf-8")
+    out.write_text(rise_headings(text), encoding="utf-8")
 
 
 def main():

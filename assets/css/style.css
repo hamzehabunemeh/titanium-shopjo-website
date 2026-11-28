@@ -623,23 +623,26 @@ html.lenis { scroll-behavior: auto; }
 .lenis.lenis-stopped { overflow: clip; }
 .lenis [data-lenis-prevent] { overscroll-behavior: contain; }
 
-/* Headings rise line by line from behind a mask */
-.split-hold main :is(.display, .h1, .h2):not(.is-split):not(.split-done) { visibility: hidden; }
-.split-hold dialog :is(.h1, .h2) { visibility: visible !important; }
-/* Each line keeps exactly the heading's own line height, so nothing shifts when the plain text returns */
-.ln { display: block; clip-path: inset(-0.6em -0.5em -0.24em -0.5em); }
-.is-split { background: none !important; animation: none !important; }
-.ln-i {
+/* Headings rise into place from behind a mask. The mask is in the HTML itself,
+   so the text never swaps, never waits for a script and never jumps. */
+.rise-h { background: none !important; animation: none !important; }
+.rise-h .ln { display: block; clip-path: inset(-0.6em -0.5em -0.24em -0.5em); }
+.rise-h .ln-i {
   display: block; background: var(--metal-text); -webkit-background-clip: text; background-clip: text; color: transparent;
-  transform: translateY(145%);
-  transition: transform 1.3s cubic-bezier(.19, 1, .22, 1) calc(var(--i, 0) * .14s);
+  transition: transform 1.3s cubic-bezier(.19, 1, .22, 1);
 }
-.is-split.rise .ln-i { transform: none; }
-.hero .ln-i {
+/* The page's first heading rises as the page paints, with no script involved */
+.rise-now .ln-i { animation: h-rise 1.3s cubic-bezier(.19, 1, .22, 1) .05s both; }
+.show-intro .rise-now .ln-i { animation-delay: 1.45s; }
+.hero .rise-h .ln-i {
   background-image: linear-gradient(105deg, transparent 42%, rgba(255, 255, 255, 0.95) 50%, transparent 58%), var(--metal-text);
   background-size: 260% 100%, 100% 100%; background-position: 130% 0, 0 0; background-repeat: no-repeat;
-  animation: title-sheen 7s ease-in-out 1.4s infinite;
+  animation: h-rise 1.3s cubic-bezier(.19, 1, .22, 1) .05s both, title-sheen 7s ease-in-out 1.6s infinite;
 }
+.show-intro .hero .rise-h .ln-i { animation-delay: 1.45s, 3s; }
+@keyframes h-rise { from { transform: translateY(145%); } to { transform: none; } }
+/* Headings further down wait below their mask until they scroll into view */
+.js .rise-h:not(.rise-now):not(.risen) .ln-i { transform: translateY(145%); }
 
 /* Photos show at once and settle gently into place */
 .js .frame img { scale: 1.07; transition: transform 1.4s var(--ease), scale 1.8s var(--ease); }
@@ -660,7 +663,7 @@ html[dir="rtl"] .scroll-progress { transform-origin: right center; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ln-i { transform: none !important; }
+  .rise-h .ln-i { transform: none !important; animation-name: none !important; }
   .js .frame img { scale: 1; }
   .scroll-progress { display: none; }
   html { scroll-behavior: auto; }

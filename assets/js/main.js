@@ -102,76 +102,20 @@
       if (sibs.length > 1) el.style.setProperty("--d", Math.min(sibs.indexOf(el), 5) * 0.09 + "s");
     });
 
-    // Headings rise line by line from behind a mask, then return to plain text
-    var splitHeading = function (h, delay) {
-      if (h.classList.contains("is-split") || h.classList.contains("split-done")) return false;
-      var text = h.textContent.replace(/\s+/g, " ").trim();
-      if (!text || h.children.length) { h.classList.add("split-done"); return false; }
-      var words = text.split(" ");
-      h.innerHTML = words.map(function (w) { return '<span class="ln-w" style="display:inline-block">' + w.replace(/&/g, "&amp;").replace(/</g, "&lt;") + "</span>"; }).join(" ");
-      var lines = [], lastTop = null;
-      Array.prototype.forEach.call(h.querySelectorAll(".ln-w"), function (s) {
-        var t = Math.round(s.offsetTop);
-        if (lastTop === null || Math.abs(t - lastTop) > 4) { lines.push([]); lastTop = t; }
-        lines[lines.length - 1].push(s.textContent);
-      });
-      h.setAttribute("aria-label", text);
-      h.innerHTML = lines.map(function (l, i) {
-        return '<span class="ln" aria-hidden="true"><span class="ln-i" style="--i:' + i + '">' + l.join(" ").replace(/&/g, "&amp;").replace(/</g, "&lt;") + "</span></span>";
-      }).join("");
-      h.classList.add("is-split");
-      void h.offsetWidth;
-      var restored = false;
-      var restore = function () {
-        if (restored) return;
-        restored = true;
-        h.textContent = text; h.removeAttribute("aria-label");
-        h.classList.add("split-done"); h.classList.remove("is-split", "rise");
-      };
-      // Return to plain text only once the last line has really finished moving
-      // (on iPhones the rise can start late, so a fixed timer would cut it short and the line would jump)
-      var lastLine = h.querySelector(".ln:last-child .ln-i");
-      if (lastLine) lastLine.addEventListener("transitionend", function (ev) { if (ev.propertyName === "transform") restore(); });
-      setTimeout(function () {
-        requestAnimationFrame(function () { requestAnimationFrame(function () { h.classList.add("rise"); }); });
-      }, delay || 0);
-      setTimeout(restore, (delay || 0) + 1300 + lines.length * 140 + 2500);
-      return true;
-    };
-    var heads = document.querySelectorAll("main .display, main .h1, main .h2");
-    var lift = function () { document.documentElement.classList.remove("split-hold"); };
-    if (reduceMotion || !("IntersectionObserver" in window)) {
-      lift();
-    } else {
-      // main.js is running: it reveals each heading itself, so the head script's 3s failsafe is not needed
-      clearTimeout(window.__splitFailsafe);
-      // Arrived late (failsafe already showed the text): never hide what is on screen; only off-screen headings will rise
-      if (!document.documentElement.classList.contains("split-hold")) {
-        Array.prototype.forEach.call(heads, function (h) {
-          var r = h.getBoundingClientRect();
-          if (r.bottom > 0 && r.top < window.innerHeight) h.classList.add("split-done");
+    // Headings further down rise as they come into view (the first heading animates with CSS alone)
+    var heads = document.querySelectorAll(".rise-h:not(.rise-now)");
+    var vh = window.innerHeight;
+    Array.prototype.forEach.call(heads, function (h) {
+      var r = h.getBoundingClientRect();
+      if (reduceMotion || !("IntersectionObserver" in window) || (r.top < vh && r.bottom > 0)) h.classList.add("risen");
+    });
+    if (!reduceMotion && "IntersectionObserver" in window) {
+      var ho = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) {
+          if (e.isIntersecting) { e.target.classList.add("risen"); ho.unobserve(e.target); }
         });
-        document.documentElement.classList.add("split-hold");
-      }
-      var fontsReady = Promise.race([
-        (document.fonts && document.fonts.ready) ? document.fonts.ready : Promise.resolve(),
-        new Promise(function (r) { setTimeout(r, 900); })
-      ]);
-      fontsReady.then(function () {
-        var introOn = document.documentElement.classList.contains("show-intro");
-        var ho = new IntersectionObserver(function (entries) {
-          entries.forEach(function (e) {
-            if (!e.isIntersecting) return;
-            ho.unobserve(e.target);
-            var top = e.target.closest(".hero, .page-hero");
-            splitHeading(e.target, top ? (introOn ? 1500 : 60) : 0);
-          });
-        }, { rootMargin: "0px 0px -6% 0px" });
-        Array.prototype.forEach.call(heads, function (h) {
-          if (h.closest("dialog")) { h.classList.add("split-done"); return; }
-          ho.observe(h);
-        });
-      });
+      }, { rootMargin: "0px 0px -6% 0px" });
+      Array.prototype.forEach.call(heads, function (h) { if (!h.classList.contains("risen")) ho.observe(h); });
     }
 
     // Photos appear at once, then settle from a slight zoom as they come into view
