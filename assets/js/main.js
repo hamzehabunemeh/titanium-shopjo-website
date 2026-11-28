@@ -121,11 +121,21 @@
       }).join("");
       h.classList.add("is-split");
       void h.offsetWidth;
-      setTimeout(function () { h.classList.add("in"); }, delay || 0);
-      setTimeout(function () {
+      var restored = false;
+      var restore = function () {
+        if (restored) return;
+        restored = true;
         h.textContent = text; h.removeAttribute("aria-label");
-        h.classList.add("split-done"); h.classList.remove("is-split", "in");
-      }, (delay || 0) + 1300 + lines.length * 140 + 150);
+        h.classList.add("split-done"); h.classList.remove("is-split", "rise");
+      };
+      // Return to plain text only once the last line has really finished moving
+      // (on iPhones the rise can start late, so a fixed timer would cut it short and the line would jump)
+      var lastLine = h.querySelector(".ln:last-child .ln-i");
+      if (lastLine) lastLine.addEventListener("transitionend", function (ev) { if (ev.propertyName === "transform") restore(); });
+      setTimeout(function () {
+        requestAnimationFrame(function () { requestAnimationFrame(function () { h.classList.add("rise"); }); });
+      }, delay || 0);
+      setTimeout(restore, (delay || 0) + 1300 + lines.length * 140 + 2500);
       return true;
     };
     var heads = document.querySelectorAll("main .display, main .h1, main .h2");
