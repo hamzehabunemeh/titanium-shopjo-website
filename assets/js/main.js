@@ -50,11 +50,10 @@
     var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     var finePointer = window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
 
-    // Smooth, weighted scrolling on desktop (Lenis); phones keep their native scroll
-    var lenis = null;
-    if (window.Lenis && finePointer && !reduceMotion) {
+    // Smooth, weighted scrolling on desktop (Lenis), loaded only there; phones keep native scroll and never download it
+    var startLenis = function () {
       try {
-        lenis = new window.Lenis({ duration: 1.15, smoothWheel: true, autoRaf: true,
+        var lenis = new window.Lenis({ duration: 1.15, smoothWheel: true, autoRaf: true,
           easing: function (x) { return Math.min(1, 1.001 - Math.pow(2, -10 * x)); } });
         window.__lenis = lenis;
         // In-page links glide to their section, clearing the fixed header
@@ -69,7 +68,16 @@
           lenis.scrollTo(target, { duration: 1.4 });
           if (history.pushState) history.pushState(null, "", a.getAttribute("href"));
         });
-      } catch (e) { lenis = null; }
+      } catch (e) { window.__lenis = null; }
+    };
+    var lenisSrc = document.documentElement.getAttribute("data-lenis-src");
+    if (finePointer && !reduceMotion && lenisSrc) {
+      if (window.Lenis) startLenis();
+      else {
+        var ls = document.createElement("script");
+        ls.src = lenisSrc; ls.async = true; ls.onload = startLenis;
+        document.head.appendChild(ls);
+      }
     }
 
     // Thin reading-progress line
@@ -127,6 +135,14 @@
     } else {
       // main.js is running: it reveals each heading itself, so the head script's 3s failsafe is not needed
       clearTimeout(window.__splitFailsafe);
+      // Arrived late (failsafe already showed the text): never hide what is on screen; only off-screen headings will rise
+      if (!document.documentElement.classList.contains("split-hold")) {
+        Array.prototype.forEach.call(heads, function (h) {
+          var r = h.getBoundingClientRect();
+          if (r.bottom > 0 && r.top < window.innerHeight) h.classList.add("split-done");
+        });
+        document.documentElement.classList.add("split-hold");
+      }
       var fontsReady = Promise.race([
         (document.fonts && document.fonts.ready) ? document.fonts.ready : Promise.resolve(),
         new Promise(function (r) { setTimeout(r, 900); })

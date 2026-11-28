@@ -142,7 +142,7 @@ def head(p, title, description, noindex=False, schema=False):
     dir_ = "rtl" if p.lang == "ar" else "ltr"
     robots = '<meta name="robots" content="noindex">' if noindex else ""
     return f"""<!doctype html>
-<html lang="{p.lang}" dir="{dir_}">
+<html lang="{p.lang}" dir="{dir_}" data-lenis-src="{p.asset('assets/js/vendor/lenis.min.js')}?v={LENIS_V}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -173,7 +173,6 @@ def head(p, title, description, noindex=False, schema=False):
 {''.join(f'<link rel="preload" href="{p.asset("assets/fonts/" + f)}" as="font" type="font/woff2" crossorigin>' for f in PRELOAD[p.lang])}
 <link rel="stylesheet" href="{p.asset('assets/css/style.css')}?v={CSS_V}">
 <script src="{p.asset('assets/js/intro.js')}?v={INTRO_V}"></script>
-<script src="{p.asset('assets/js/vendor/lenis.min.js')}?v={LENIS_V}" defer></script>
 <script src="{p.asset('assets/js/main.js')}?v={JS_V}" defer></script>
 {jsonld(p) if schema else ''}
 </head>
