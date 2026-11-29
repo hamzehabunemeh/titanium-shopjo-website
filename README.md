@@ -12,11 +12,14 @@ Bilingual (English + Arabic) static website for **Titanium Shop**, Amman — *Un
 index.html … 404.html      English pages (generated)
 ar/                        Arabic pages (generated)
 assets/css/style.css       Design system (black & titanium silver)
-assets/js/main.js          Menu, scroll reveal, fleet filter, request form
+assets/js/intro.js         Logo intro, once per session (in <head>; ends itself after 3s as a failsafe)
+assets/js/main.js          Menu, reveals, heading rise, car dialog, request form, effects
+assets/js/vendor/          Lenis smooth scroll (MIT), loaded by main.js on desktop only
 assets/img/                Responsive WebP photos (generated) + manifest.json
 assets/brand/              Logo, emblem, wordmark, favicons, social image
 tools/content.py           ALL text, phone numbers, prices, fleet — edit here
-tools/build.py             Generates every page from content.py
+tools/build.py             Generates every page from content.py; also wraps each page heading
+                           in a mask (rise_headings) so it rises with CSS alone
 tools/optimize_images.py   Converts source photos into WebP sizes
 netlify.toml               Security headers, caching, 404s (Netlify)
 ```
@@ -46,6 +49,7 @@ netlify.toml               Security headers, caching, 404s (Netlify)
 - **During development:** GitHub Pages from `main` (`/` root).
 - **Launch on Netlify:** Project configuration → Developer settings → Continuous deployment → Build settings → *Active builds*. No build command is needed (`publish = "."`). Security headers in `netlify.toml` only apply on Netlify.
 - **At launch:** `SITE_URL` in `content.py` currently points to GitHub Pages (so link previews work now). Change it to the Netlify URL or the domain, update the sitemap line in `robots.txt`, rebuild.
+- **Analytics (decided):** Cloudflare Web Analytics at launch (no cookies). Add its script to every page, allow its domain in the `netlify.toml` CSP, mention it on the privacy page.
 - **Domain:** when bought, update `SITE_URL` in `content.py` and the sitemap line in `robots.txt`, rebuild, and add the domain in Netlify (Domain management).
 
 ## Still needed from the client
