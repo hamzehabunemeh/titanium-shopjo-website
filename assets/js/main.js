@@ -12,6 +12,7 @@
   function storage(action, key, value) {
     try {
       if (action === "set") window.sessionStorage.setItem(key, value);
+      else if (action === "remove") window.sessionStorage.removeItem(key);
       else return window.sessionStorage.getItem(key);
     } catch (e) { return null; }
     return null;
@@ -410,6 +411,9 @@
       if (msg && num && /^[0-9]{8,15}$/.test(num)) {
         cont.href = "https://wa.me/" + num + "?text=" + encodeURIComponent(msg);
       }
+      // The summary holds the visitor's name and request: don't keep it in the browser once used
+      storage("remove", "ts_wa_message");
+      storage("remove", "ts_wa_number");
     }
   });
 })();
