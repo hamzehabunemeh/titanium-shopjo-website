@@ -425,6 +425,7 @@ PLANNER = {
 CAR_DIALOG = {
     "view": L("التفاصيل", "Details"),
     "request": L("اطلب هذه السيارة", "Request this car"),
+    "wa": L("مرحباً Titanium Shop، أنا مهتم بسيارة {car}.", "Hello Titanium Shop, I'm interested in the {car}."),
     "facts": [
         (L("الفئة", "Type"), L("", "")),
         (L("السائق", "Chauffeur"), L("مع سائق خاص أو بقيادتك", "Private chauffeur or self-drive")),
@@ -435,10 +436,6 @@ CAR_DIALOG = {
 }
 SERVICE_BY_SLUG_TITLE = L("السيارات الفاخرة", "Luxury Cars")
 
-CLOCK = {
-    "en": "It's {time} in Amman, and our team is available.",
-    "ar": "الساعة الآن {time} في عمّان، وفريقنا متاح.",
-}
 
 HOME = {
     "title": L("Titanium Shop | فخامة بلا حد في الأردن", "Titanium Shop | Unlimited Luxury in Jordan"),

@@ -132,7 +132,7 @@
 
     // Reveal on scroll
     var reveals = document.querySelectorAll(".reveal");
-    var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var reduce = reduceMotion;
     if (!("IntersectionObserver" in window) || reduce) {
       reveals.forEach(function (el) { el.classList.add("in"); });
     } else {
@@ -201,7 +201,7 @@
       ["wheel", "touchstart", "keydown", "mousedown"].forEach(function (ev) { window.addEventListener(ev, endIntro, { passive: true }); });
     }
 
-    var fine = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+    var fine = finePointer;
 
     // Showroom spotlight
     if (fine) {
@@ -299,7 +299,7 @@
           dImg.src = im.currentSrc || im.src; dImg.srcset = im.srcset; dImg.sizes = "(min-width: 900px) 60vw, 100vw"; dImg.alt = name;
           dTitle.textContent = name; dCat.textContent = btn.getAttribute("data-car-cat");
           dReq.href = "contact.html?services=cars&car=" + encodeURIComponent(name) + "#request";
-          dWa.href = waBase + "?text=" + encodeURIComponent(isAr ? "مرحباً Titanium Shop، أنا مهتم بسيارة " + name + "." : "Hello Titanium Shop, I'm interested in the " + name + ".");
+          dWa.href = waBase + "?text=" + encodeURIComponent(dWa.getAttribute("data-wa-template").replace("{car}", name));
           dlg.showModal();
           document.body.style.overflow = "hidden";
           if (window.__lenis) window.__lenis.stop();

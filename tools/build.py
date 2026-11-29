@@ -587,7 +587,7 @@ def car_dialog(p):
       <dl class="facts">{facts}</dl>
       <div class="btn-row">
         <a class="btn btn-silver" href="contact.html?services=cars#request" data-car-request>{p.t(D['request'])}</a>
-        <a class="btn btn-ghost" href="{wa_link(p)}" target="_blank" rel="noopener noreferrer" data-car-wa>{icon('whatsapp')}{p.t(C.UI['whatsapp'])}</a>
+        <a class="btn btn-ghost" href="{wa_link(p)}" target="_blank" rel="noopener noreferrer" data-car-wa data-wa-template="{p.t(C.CAR_DIALOG['wa'])}">{icon('whatsapp')}{p.t(C.UI['whatsapp'])}</a>
       </div>
     </div>
   </div>
